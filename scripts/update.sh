@@ -5,8 +5,9 @@
 #
 #   1. the repo signing key is pinned by fingerprint (published at
 #      https://code.claude.com/docs/en/desktop-linux);
-#   2. the InRelease file must carry a valid signature from that key;
-#   3. each Packages index must match the SHA256 listed in InRelease;
+#   2. the Release metadata (InRelease, or Release + Release.gpg) must carry
+#      a valid signature from that key;
+#   3. each Packages index must match the SHA256 listed in Release;
 #   4. the per-arch deb SHA256 is then copied from the verified Packages.
 #
 # So the hashes that land in flake.nix are Anthropic's own, end to end.
@@ -30,10 +31,26 @@ if [[ "$fpr" != "$EXPECTED_FPR" ]]; then
 fi
 gpg --batch --quiet --import "$tmp/key.asc"
 
-# --- 2. verify the signed InRelease (also strips the signature) -----------
-curl -fsSL "$REPO/apt/stable/dists/stable/InRelease" -o "$tmp/InRelease"
-if ! gpg --batch --quiet --output "$tmp/Release" --decrypt "$tmp/InRelease" 2> "$tmp/gpg.log"; then
-  echo "InRelease signature verification FAILED:" >&2
+# --- 2. verify the signed Release metadata --------------------------------
+# The repo has shipped either a clearsigned InRelease or a Release file with
+# a detached Release.gpg; accept whichever is published. Either way the
+# signature must come from the pinned key (checked on gpg's VALIDSIG line,
+# whose last field is the primary key fingerprint).
+DISTS="$REPO/apt/stable/dists/stable"
+if curl -fsSL "$DISTS/InRelease" -o "$tmp/InRelease" 2> /dev/null; then
+  gpg_ok=0
+  gpg --batch --quiet --status-fd 3 --output "$tmp/Release" --decrypt "$tmp/InRelease" \
+    2> "$tmp/gpg.log" 3> "$tmp/gpg.status" || gpg_ok=$?
+else
+  curl -fsSL "$DISTS/Release" -o "$tmp/Release"
+  curl -fsSL "$DISTS/Release.gpg" -o "$tmp/Release.gpg"
+  gpg_ok=0
+  gpg --batch --quiet --status-fd 3 --verify "$tmp/Release.gpg" "$tmp/Release" \
+    2> "$tmp/gpg.log" 3> "$tmp/gpg.status" || gpg_ok=$?
+fi
+signer="$(awk '$2 == "VALIDSIG" { print $NF; exit }' "$tmp/gpg.status")"
+if [[ "$gpg_ok" != 0 || "$signer" != "$EXPECTED_FPR" ]]; then
+  echo "Release signature verification FAILED (signer=${signer:-none}):" >&2
   cat "$tmp/gpg.log" >&2
   exit 1
 fi
@@ -50,7 +67,7 @@ fetch_packages() {
   ' "$tmp/Release")"
   got="$(sha256sum "$tmp/Packages.$deb_arch" | cut -d' ' -f1)"
   if [[ -z "$want" || "$want" != "$got" ]]; then
-    echo "Packages index for $deb_arch does not match signed InRelease (want=$want got=$got)" >&2
+    echo "Packages index for $deb_arch does not match signed Release (want=$want got=$got)" >&2
     exit 1
   fi
 }

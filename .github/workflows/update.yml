@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -71,5 +72,15 @@ jobs:
       - name: Auto-merge PR
         if: steps.changes.outputs.changed == 'true' && steps.cpr.outputs.pull-request-number
         run: gh pr merge --merge --delete-branch "${{ steps.cpr.outputs.pull-request-number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # GitHub disables scheduled workflows after 60 days without repository
+      # activity, which is what happens whenever upstream stays quiet or the
+      # build keeps failing. Re-enabling the workflow through the API resets
+      # that timer, so do it on every run, whatever the outcome.
+      - name: Keep the schedule alive
+        if: always()
+        run: gh workflow enable update.yml --repo "${{ github.repository }}"
         env:
           GH_TOKEN: ${{ github.token }}

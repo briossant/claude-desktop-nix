@@ -24,15 +24,15 @@
           #  verifying its GPG signature (see the update script).           #
           #  Do not edit the marker comments: the updater targets them.     #
           # -------------------------------------------------------------- #
-          version = "2.9939.4"; # claude-desktop-version
+          version = "19.9903.1"; # claude-desktop-version
           debSrcs = {
             x86_64-linux = {
               debArch = "amd64";
-              hash = "sha256-PP3bI78pEeBeJ7TtOFa455XflGQ7LDW1nesxfPmVvKA="; # deb-hash-amd64
+              hash = "sha256-i2Fb7nNWBjZIq8yvjoITv9C+oJX1f7JUFdCrIHozOuM="; # deb-hash-amd64
             };
             aarch64-linux = {
               debArch = "arm64";
-              hash = "sha256-EI7XnqFksIxPoLtDh97vR3mVez8Pmy2YmONZ82Pr8bw="; # deb-hash-arm64
+              hash = "sha256-e/auSQwSL0HR7lp699TANeh8RO6+NGuquOGbwhUxlMA="; # deb-hash-arm64
             };
           };
           debSrc = debSrcs.${system};
@@ -71,6 +71,7 @@
             libxkbcommon
             mesa
             nspr
+            pipewire
             nss
             pango
             stdenv.cc.cc.lib
