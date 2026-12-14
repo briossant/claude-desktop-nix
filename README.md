@@ -12,8 +12,9 @@ network blindly:
 
 1. the apt signing key is **pinned by fingerprint**
    (`31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE`, published in Anthropic's docs);
-2. the `InRelease` metadata must carry a **valid GPG signature** from that key;
-3. each `Packages` index is checked against the SHA256 listed in `InRelease`;
+2. the `Release` metadata (clearsigned `InRelease`, or `Release` + detached
+   `Release.gpg`) must carry a **valid GPG signature** from that key;
+3. each `Packages` index is checked against the SHA256 listed in `Release`;
 4. only then are the per-arch deb SHA256 hashes copied into `flake.nix`.
 
 Updates arrive as **pull requests** (built and validated in CI first), so every
