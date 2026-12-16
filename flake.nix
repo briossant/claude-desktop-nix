@@ -24,15 +24,15 @@
           #  verifying its GPG signature (see the update script).           #
           #  Do not edit the marker comments: the updater targets them.     #
           # -------------------------------------------------------------- #
-          version = "19.9903.1"; # claude-desktop-version
+          version = "19.28495.1"; # claude-desktop-version
           debSrcs = {
             x86_64-linux = {
               debArch = "amd64";
-              hash = "sha256-i2Fb7nNWBjZIq8yvjoITv9C+oJX1f7JUFdCrIHozOuM="; # deb-hash-amd64
+              hash = "sha256-7gNp7lCd9oaaYYHqPPJdCBWo+4AomatZUbJi5Gj1sBE="; # deb-hash-amd64
             };
             aarch64-linux = {
               debArch = "arm64";
-              hash = "sha256-e/auSQwSL0HR7lp699TANeh8RO6+NGuquOGbwhUxlMA="; # deb-hash-arm64
+              hash = "sha256-qG9iPfmWCdUYubufqlswbDr25/aq9nCGUKfTzltSIks="; # deb-hash-arm64
             };
           };
           debSrc = debSrcs.${system};
